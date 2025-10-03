@@ -6,13 +6,18 @@ class Promotion(models.Model):
 
 class Collection(models.Model):
     title = models.CharField(max_length=255)
-    featured_product = models.ForeignKey('Product', on_delete=models.SET_NULL, null=True, related_name="+")
+    featured_product = models.ForeignKey(
+        'Product', 
+        on_delete=models.SET_NULL, 
+        null=True, 
+        related_name="featured_in_collections"
+    )
 
 class Product(models.Model):
     title = models.CharField(max_length=255)
     slug = models.SlugField()
     description = models.TextField()
-    unit_price = models.DecimalField(decimal_places=2, max_digits=6)
+    unit_price = models.DecimalField(decimal_places=2, max_digits=10)
     inventory = models.IntegerField()
     last_updated = models.DateTimeField(auto_now=True)
     collection = models.ForeignKey(Collection, on_delete=models.PROTECT, related_name="products")
@@ -34,8 +39,9 @@ class Customer(models.Model):
     phone = models.CharField(max_length=20)
     birth_date = models.DateField(null=True, blank=True)
     membership = models.CharField(max_length=1, choices=MEMBERSHIP_CHOICES, default=MEMBERSHIP_BRONZE)
+
     class Meta:
-        db_table = "store_customer"
+        db_table = "store_customers"
         indexes = [
             models.Index(fields=['last_name', 'first_name'])
         ]
@@ -55,6 +61,9 @@ class Order(models.Model):
     payment_status = models.CharField(max_length=1, choices=PAYMENT_STATUS_CHOICES, default=PAYMENT_STATUS_PENDING)
     customer = models.ForeignKey(Customer, on_delete=models.PROTECT, related_name="orders")
 
+    class Meta: 
+        db_table = "store_orders"
+
 class OrderItem(models.Model):
     order = models.ForeignKey(Order, on_delete=models.PROTECT, related_name="items")
     product = models.ForeignKey(Product, on_delete=models.PROTECT)
@@ -64,8 +73,8 @@ class OrderItem(models.Model):
 class Address(models.Model):
     street = models.CharField(max_length=255)
     city = models.CharField(max_length=255)
+    zip_code = models.CharField(max_length=20)
     customer = models.ForeignKey(Customer, on_delete=models.CASCADE, related_name="addresses")
-    zip = models.CharField(max_length=255)
 
 class Cart(models.Model):
     created_at = models.DateTimeField(auto_now_add=True)
